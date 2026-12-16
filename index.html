@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>منصة مستر محمد فراج – رياضيات ثانوية عامة</title>
+<meta name="x-note" content="منصة تعليمية للأستاذ محمد فراج، مدرس رياضيات للمرحلة الثانوية. يدخل الطالب، يسجل باسمه ورقم تليفونه، يحل امتحانات اختيار من متعدد بتصحيح تلقائي فوري، ويشاهد فيديوهات الشرح. للمدرس لوحة بيانات وسجل لكل طالب. تشبه منصات الدروس الأونلاين.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2563eb"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="منصة الأستاذ محمد فراج – رياضيات للمرحلة الثانوية: امتحانات اختيار من متعدد بتصحيح فوري وفيديوهات شرح.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--pr:#2563eb;--ok:#16a34a;--bad:#dc2626;--bd:#e4e7ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a;--card:#1a1f2b;--tx:#e8ebf2;--mu:#98a2b3;--pr:#6b9bff;--ok:#4ade80;--bad:#f87171;--bd:#2b3242}}
+:root[data-theme="dark"]{--bg:#10131a;--card:#1a1f2b;--tx:#e8ebf2;--mu:#98a2b3;--pr:#6b9bff;--ok:#4ade80;--bad:#f87171;--bd:#2b3242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+header{padding:20px 16px;background:var(--pr);color:#fff}header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.9;font-size:13px}
+nav{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{flex:none;border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:20px;font:inherit;cursor:pointer}nav button.on{background:var(--pr);color:#fff}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:16px}.mu{color:var(--mu);font-size:13px}
+button.b{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer;margin-top:8px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0}
+label.o{display:block;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;margin:5px 0;cursor:pointer}
+label.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}label.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.stats b{display:block;font-size:22px;color:var(--pr)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px}
+.score{font-size:28px;font-weight:700;text-align:center;color:var(--pr)}
+</style>
+</head>
+<body>
+<header><h1>📐 منصة مستر محمد فراج</h1><p>رياضيات ثانوية عامة – امتحانات، شرح، ومتابعة</p><p>للتواصل: <a href="tel:+966531876780" style="color:#fff" dir="ltr">0531876780</a></p></header>
+<nav id="nav"></nav>
+<main id="app"><noscript>منصة الأستاذ محمد فراج لتدريس الرياضيات للمرحلة الثانوية: امتحانات وفيديوهات شرح. فعّل جافا سكريبت للدخول.</noscript><div class="card mu">جاري التحميل…</div></main>
+<script type="module">
+import {firebaseConfig,TEACHER_EMAIL} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){x==='class'?e.className=a[x]:x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):e.setAttribute(x,a[x])}k.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c)));return e};
+const S={exams:[],videos:[],students:[],results:[],uid:null,owner:false,tab:'exams',exam:null,res:null,db:null,mine:null};
+let myRes={attempts:{}};
+const tabs=()=>[['exams','الامتحانات'],['videos','الفيديوهات'],['me','سجلي'],...(S.owner?[['dash','لوحة المعلم']]:[]),['out','خروج']];
+function nav(){const n=$('#nav');n.replaceChildren(...(S.mine&&(S.owner||S.mine.grade)?tabs():[]).map(([k,t])=>h('button',{class:S.tab===k?'on':'',onclick:()=>{if(k==='out')return signOut(auth);S.tab=k;S.exam=null;S.res=null;render()}},t)))}
+function render(){nav();const a=$('#app');a.replaceChildren();
+ if(!S.user){a.append(h('div',{class:'card'},h('h3',{},'أهلاً بيك'),h('div',{class:'mu'},'سجّل الدخول بحساب جوجل للبدء'),h('button',{class:'b',onclick:login},'الدخول بحساب جوجل')));return}
+ if(!S.mine){a.append(regForm());return}
+ if(!S.owner&&!S.mine.grade){a.append(gradeForm());return}
+ ({exams:vExams,videos:vVideos,me:vMe,dash:vDash})[S.tab](a)}
+function regForm(){const n=h('input',{placeholder:'اسمك بالكامل',value:(S.user&&S.user.displayName)||''}),p=h('input',{placeholder:'رقم الجوال (مثال: 05xxxxxxxx)',type:'tel'});
+ return h('div',{class:'card'},h('h3',{},'سجّل بياناتك'),h('div',{class:'mu'},'خطوة واحدة وتبدأ تحل الامتحانات'),n,p,h('button',{class:'b',onclick:async()=>{if(n.value.trim().length<3||p.value.trim().length<8)return alert('اكتب الاسم ورقم التليفون صح');const d={name:n.value.trim(),phone:p.value.trim(),at:Date.now()};try{await S.db.doc('students/'+S.uid).set(d);S.mine=d;setRole();render()}catch(e){alert('حصل خطأ في الحفظ')}}},'تسجيل'))}
+function gradeForm(){return h('div',{class:'card'},h('h3',{},'اختار صفك الدراسي'),h('div',{class:'mu'},'هتظهرلك امتحانات وفيديوهات صفك بس'),GR.map(g=>h('button',{class:'b',style:'display:block;width:100%',onclick:async()=>{const d={...S.mine,grade:g};try{await S.db.doc('students/'+S.uid).set(d);S.mine=d;render()}catch(e){alert('حصل خطأ في الحفظ')}}},g)))}
+function vExams(a){
+ if(S.res){const r=S.res,e=S.exam;a.append(h('div',{class:'card'},h('div',{class:'score'},r.score+' / '+e.qs.length),h('div',{class:'mu',style:'text-align:center'},'النسبة '+Math.round(r.score/e.qs.length*100)+'%')));
+  e.qs.forEach((q,i)=>a.append(h('div',{class:'card'},h('h3',{},(i+1)+') '+q.q),q.o.map((o,j)=>h('label',{class:'o '+(j===q.c?'ok':r.ans[i]===j?'no':'')},o)))));
+  a.append(h('button',{class:'b',onclick:()=>{S.res=null;S.exam=null;render()}},'رجوع'));return}
+ if(S.exam){const e=S.exam,ans={};a.append(h('h2',{},e.title));
+  e.qs.forEach((q,i)=>a.append(h('div',{class:'card'},h('h3',{},(i+1)+') '+q.q),q.o.map((o,j)=>h('label',{class:'o'},h('input',{type:'radio',name:'q'+i,style:'width:auto;margin-inline-end:8px',onchange:()=>ans[i]=j}),o)))));
+  a.append(h('button',{class:'b',onclick:()=>submit(e,ans)},'تسليم وتصحيح'));return}
+ if(!vis(S.exams).length)a.append(h('div',{class:'card mu'},'مفيش امتحانات لسه.'));
+ vis(S.exams).forEach(e=>{const t=myRes.attempts[e.id];a.append(h('div',{class:'card'},h('h3',{},e.title),h('div',{class:'mu'},e.qs.length+' سؤال'+(e.grade&&e.grade!=='all'?' – '+e.grade:'')+(t?' – آخر درجة: '+t.score+'/'+t.total:'')),h('button',{class:'b',onclick:()=>{S.exam=e;render()}},t?'إعادة الحل':'ابدأ')))})}
+async function submit(e,ans){if(Object.keys(ans).length<e.qs.length&&!confirm('فيه أسئلة لسه ما جاوبتهاش، تسلّم؟'))return;
+ const score=e.qs.filter((q,i)=>ans[i]===q.c).length;myRes.attempts[e.id]={score,total:e.qs.length,at:Date.now(),title:e.title};
+ try{await S.db.doc('results/'+S.uid).set({name:S.mine.name,phone:S.mine.phone,attempts:myRes.attempts})}catch(x){}
+ S.res={score,ans};render()}
+function vVideos(a){if(!vis(S.videos).length)a.append(h('div',{class:'card mu'},'مفيش فيديوهات لسه.'));
+ vis(S.videos).forEach(v=>{const c=h('div',{class:'card'},h('h3',{},v.title));const m=/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/.exec(v.url||'');
+  if(m)c.append(h('iframe',{src:'https://www.youtube.com/embed/'+m[1],allowfullscreen:''}));else c.append(h('div',{class:'mu'},'رابط غير صالح'));a.append(c)})}
+function vMe(a){a.append(h('div',{class:'card'},h('h3',{},S.mine.name),h('div',{class:'mu'},S.mine.phone+(S.mine.grade?' – '+S.mine.grade:''))));
+ const at=Object.values(myRes.attempts);if(!at.length)return a.append(h('div',{class:'card mu'},'لسه ما حليتش امتحانات.'));
+ a.append(h('div',{class:'card tw'},h('table',{},h('tr',{},['الامتحان','الدرجة','%'].map(x=>h('th',{},x))),at.map(t=>h('tr',{},h('td',{},t.title),h('td',{},t.score+'/'+t.total),h('td',{},Math.round(t.score/t.total*100)+'%'))))))}
+function vDash(a){const rs=S.results,av=rs.flatMap(r=>Object.values(r.attempts||{})).map(t=>t.score/t.total*100);
+ a.append(h('div',{class:'stats'},h('div',{},h('b',{},String(S.students.length)),'طالب'),h('div',{},h('b',{},String(S.exams.length)),'امتحان'),h('div',{},h('b',{},av.length?Math.round(av.reduce((x,y)=>x+y,0)/av.length)+'%':'–'),'متوسط الدرجات')));
+ const rows=S.students.map(s=>{const t=Object.values((rs.find(r=>r.id===s.id)||{}).attempts||{});return h('tr',{},h('td',{},s.name),h('td',{},s.grade||'–'),h('td',{},s.phone),h('td',{},String(t.length)),h('td',{},t.length?Math.round(t.reduce((x,y)=>x+y.score/y.total*100,0)/t.length)+'%':'–'),h('td',{},t.map(y=>y.title+': '+y.score+'/'+y.total).join(' | ')))});
+ a.append(h('div',{class:'card tw',style:'margin-top:12px'},h('h3',{},'سجل الطلاب'),h('table',{},h('tr',{},['الاسم','الصف','التليفون','امتحانات','المتوسط','التفاصيل'].map(x=>h('th',{},x))),rows)));
+ const eg=gSel(),t=h('input',{placeholder:'اسم الامتحان'}),q=h('textarea',{rows:6,placeholder:'سطر لكل سؤال:\nالسؤال | اختيار1 | اختيار2 | اختيار3 | اختيار4 | رقم الإجابة الصحيحة (1-4)'});
+ a.append(h('div',{class:'card'},h('h3',{},'إضافة امتحان'),t,eg,q,h('button',{class:'b',onclick:async()=>{const qs=q.value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=4).map(p=>({q:p[0],o:p.slice(1,-1),c:(+p[p.length-1])-1})).filter(x=>x.c>=0&&x.c<x.o.length);if(!t.value.trim()||!qs.length)return alert('اكتب الاسم وسؤال صحيح واحد على الأقل');await S.db.doc('exams/e'+Date.now()).set({title:t.value.trim(),qs,grade:eg.value,at:Date.now()});t.value=q.value=''}},'نشر الامتحان')));
+ const vg=gSel(),vt=h('input',{placeholder:'عنوان الفيديو'}),vu=h('input',{placeholder:'رابط يوتيوب'});
+ a.append(h('div',{class:'card'},h('h3',{},'إضافة فيديو شرح'),vt,vg,vu,h('button',{class:'b',onclick:async()=>{if(!vt.value.trim()||!vu.value.trim())return;await S.db.doc('videos/v'+Date.now()).set({title:vt.value.trim(),url:vu.value.trim(),grade:vg.value,at:Date.now()});vt.value=vu.value=''}},'نشر الفيديو')))}
+const GR=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'],vis=l=>S.owner?l:l.filter(x=>!x.grade||x.grade==='all'||x.grade===S.mine.grade),gSel=()=>h('select',{},h('option',{value:'all'},'كل الصفوف'),GR.map(g=>h('option',{value:g},g)));
+const normP=p=>{let n=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('00966'))n=n.slice(2);if(n.startsWith('966'))n='0'+n.slice(3);else if(n.length===9&&n[0]==='5')n='0'+n;return n};
+let sub=0;const TP='0531876780',TN='محمد فراج';
+function setRole(){S.owner=!!S.user&&S.user.email===TEACHER_EMAIL&&S.user.emailVerified;if(S.owner){S.tab='dash';if(!sub){sub=1;L(S.db.collection('students'),'students');L(S.db.collection('results'),'results')}}}
+const L=(s,k,f)=>s.onSnapshot(sn=>{S[k]=sn.docs.map(d=>({id:d.id,...d.data()}));f&&f();if(!document.activeElement||!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))render()});
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fdb=getFirestore(app);
+S.db={doc:p=>({get:async()=>{const x=await getDoc(doc(fdb,p));return{exists:x.exists(),data:()=>x.data()}},set:d=>setDoc(doc(fdb,p),d)}),collection:p=>({onSnapshot:f=>onSnapshot(collection(fdb,p),f)})};
+async function login(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code!=='auth/popup-closed-by-user')await signInWithRedirect(auth,p)}}
+onAuthStateChanged(auth,async u=>{
+ if(!u){S.user=null;S.uid=null;S.mine=null;S.owner=false;render();return}
+ S.user=u;S.uid=u.uid;
+ try{if(u.email===TEACHER_EMAIL&&u.emailVerified){S.mine={name:u.displayName||'المدرس',phone:''}}
+ else{const m=await S.db.doc('students/'+S.uid).get();if(m.exists)S.mine=m.data();const r=await S.db.doc('results/'+S.uid).get();if(r.exists)myRes={attempts:r.data().attempts||{}}}}catch(e){}
+ L(S.db.collection('exams'),'exams');L(S.db.collection('videos'),'videos');setRole();render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
